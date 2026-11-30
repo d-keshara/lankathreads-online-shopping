@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head-->
+  <title>Track your order · Lanka Threads (demo shop)</title>
+  <meta name="description" content="Track a Lanka Threads order with its number and your mobile, upload a bank slip or ask for a size exchange.">
+</head>
+<body>
+<!--#header-->
+  <main class="wrap">
+    <section class="track">
+      <h1>Track your order</h1>
+      <p class="muted" style="margin:0">Enter the order number from your WhatsApp message and the mobile you ordered with.</p>
+      <form class="find" id="find" novalidate>
+        <label class="f">Order number<input name="o" placeholder="LT-1234" autocomplete="off"></label>
+        <label class="f">Mobile<input name="ph" placeholder="07X XXX XXXX" inputmode="tel"></label>
+        <button class="btn fill" type="submit">Find my order</button>
+      </form>
+      <p class="fine" id="hint"></p>
+      <div id="result"></div>
+    </section>
+  </main>
+<!--#footer-->
+  <script type="module" src="/src/site/track.ts"></script>
+</body>
+</html>
