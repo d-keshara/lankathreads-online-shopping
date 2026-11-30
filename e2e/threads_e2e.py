@@ -102,6 +102,9 @@ with sync_playwright() as p:
     order_no = re.search(r'LT-\d+', done_text).group(0)
     step('checkout: order placed (COD)', 'thank you' in done_text.lower() and page.locator('.wa p').count() == 1, order_no)
     step('checkout: bag emptied', page.locator('#bag-count').is_hidden())
+    page.click('.tools [data-account]'); page.wait_for_selector('#acct:not([hidden]) .acct-links')
+    step('your orders: remembers the order', order_no in page.locator('.acct-orders').inner_text())
+    page.click('#acct .x')
     shot(page, '06-done')
 
     # card order through the test gateway
@@ -212,6 +215,12 @@ with sync_playwright() as p:
         step(f'phone {name}: no sideways scroll', not overflow(m)); shot(m, f'20-phone-{name}')
     m.click('[data-menu]'); m.wait_for_timeout(100)
     step('phone: menu opens', m.locator('#menu.open').count() == 1)
+    m.click('.tools [data-account]'); m.wait_for_selector('#acct:not([hidden])')
+    step('phone: profile icon opens your orders', m.locator('.acct-links a').count() == 4)
+    m.goto(BASE + '/shop.html?c=women'); m.wait_for_selector('[data-ftoggle]')
+    step('phone: filters fold behind a button', not m.locator('.fgroup').first.is_visible())
+    m.click('[data-ftoggle]'); m.wait_for_timeout(150)
+    step('phone: filters open', m.locator('.fgroup').first.is_visible())
     m.goto(BASE + '/product.html?p=linen-co-ord'); m.wait_for_selector('.sizes button')
     m.locator('.sizes button:not([disabled])').first.click(); m.click('[data-add]'); m.wait_for_selector('.bl')
     m.goto(BASE + '/checkout.html'); m.wait_for_selector('#form')

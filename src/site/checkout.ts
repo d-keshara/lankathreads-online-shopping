@@ -8,7 +8,7 @@ import { METHOD_LABEL } from '@demo/data';
 import { methodBlock, type Order, type PayMethod } from '@demo/engine-catalogue';
 import { store } from '../data/store.ts';
 import { DISTRICTS } from '../config.ts';
-import { $, bagQuote, boot, clearBag, esc, img, lkr, readBag, writeBag } from './common.ts';
+import { $, bagQuote, boot, clearBag, esc, img, lkr, readBag, rememberOrder, writeBag } from './common.ts';
 import { payOnline } from './gateway.ts';
 
 const DRAFT = 'threads.checkout';
@@ -142,6 +142,7 @@ async function place() {
   }
   errors = [];
   clearBag();
+  rememberOrder(r.order.orderNo, r.order.customer.phone);
   try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
   try { localStorage.setItem('threads.staff', JSON.stringify({ role: 'owner', name: 'Dilini' })); } catch { /* ignore */ }
   if (r.order.method === 'card' || r.order.method === 'lankaqr') {

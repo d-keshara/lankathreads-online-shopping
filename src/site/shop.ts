@@ -22,6 +22,7 @@ const PRICES: [string, string, (c: number) => boolean][] = [
 const SORTS: [string, string][] = [['new', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low'], ['best', 'Best sellers']];
 
 const q = new URLSearchParams(location.search);
+let filtersOpen = false; // phones: the filter pills fold away behind one button
 const state = {
   c: q.get('c') ?? 'all', cat: q.get('cat') ?? '', size: q.get('size') ?? '', colour: q.get('colour') ?? '',
   price: q.get('price') ?? '', sort: q.get('sort') ?? 'new',
@@ -66,7 +67,10 @@ async function render() {
   const cats = [...new Set(base.map(p => catOf.get(p.id)!))];
   const sizes = [...new Set(inCat.flatMap(p => vs(p).map(v => v.size)))].sort((a, b) => sizeRank(a) - sizeRank(b));
   const colours = [...new Set(inCat.flatMap(p => vs(p).map(v => v.colour)))];
+  const active = [state.cat, state.size, state.colour, state.price].filter(Boolean).length;
+  $('#filters').classList.toggle('open', filtersOpen);
   $('#filters').innerHTML = [
+    `<button class="ftoggle" data-ftoggle><span>Filter &amp; sort${active ? ` · ${active}` : ''}</span><em>${list.length} ${list.length === 1 ? 'style' : 'styles'}</em><i>${filtersOpen ? '−' : '+'}</i></button>`,
     cats.length > 1 ? `<div class="fgroup"><span>Type</span>${pill('cat', '', 'All')}${cats.map(c => pill('cat', c, doc.categories.find(x => x.id === c)!.name)).join('')}</div>` : '',
     sizes.length > 1 ? `<div class="fgroup"><span>Size</span>${sizes.map(s => pill('size', s, s)).join('')}</div>` : '',
     colours.length > 1 ? `<div class="fgroup"><span>Colour</span>${colours.map(c => pill('colour', c, c, `<i class="sw" style="background:${swatch(c)}"></i>`)).join('')}</div>` : '',
@@ -79,6 +83,7 @@ async function render() {
 }
 
 document.addEventListener('click', e => {
+  if ((e.target as HTMLElement).closest('[data-ftoggle]')) { filtersOpen = !filtersOpen; render(); return; }
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-k],[data-clear]');
   if (!t) return;
   if (t.dataset.clear !== undefined) Object.assign(state, { cat: '', size: '', colour: '', price: '' });

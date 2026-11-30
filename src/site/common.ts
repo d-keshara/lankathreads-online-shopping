@@ -140,12 +140,58 @@ function onBagClick(e: Event) {
   writeBag(b);
 }
 
+/* ------------------------------------------------------------ your orders (no account needed) */
+
+// Orders placed in this browser are remembered by number and mobile, so the
+// shopper can come back to them without signing up.
+const MINE = 'threads.mine';
+type Mine = { no: string; phone: string };
+export function rememberOrder(no: string, phone: string) {
+  try {
+    const list: Mine[] = JSON.parse(localStorage.getItem(MINE) ?? '[]');
+    localStorage.setItem(MINE, JSON.stringify([{ no, phone }, ...list.filter(x => x.no !== no)].slice(0, 10)));
+  } catch { /* private mode */ }
+}
+function readMine(): Mine[] {
+  try { return JSON.parse(localStorage.getItem(MINE) ?? '[]'); } catch { return []; }
+}
+
+const STEP: Record<string, string> = { placed: 'Placed', confirmed: 'Confirmed', packed: 'Packed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled' };
+
+export async function openAccount() {
+  $('#menu').classList.remove('open');
+  $('#acct').hidden = false;
+  document.body.style.overflow = 'hidden';
+  const mine = (await Promise.all(readMine().map(async m => ({ m, o: await store.findOrder(m.no, m.phone) })))).filter(x => x.o);
+  const doc = lastDoc ?? (lastDoc = await store.snapshot());
+  const orders = mine.length
+    ? `<div class="acct-orders">${mine.map(({ m, o }) => `<a class="acct-order" href="/track.html?o=${o!.orderNo}&ph=${encodeURIComponent(m.phone)}">
+        <img src="${img(doc.products.find(p => p.id === o!.lines[0]!.productId)?.images[0] ?? '')}" alt="">
+        <span><b>${o!.orderNo}</b><small>${o!.lines.length} item${o!.lines.length > 1 ? 's' : ''} · ${lkr(o!.total)}</small></span>
+        <em class="st-${o!.status}">${STEP[o!.status]}</em></a>`).join('')}</div>`
+    : `<p class="acct-empty">No orders from this phone yet. No account needed: we remember your orders here and send updates on WhatsApp.</p>`;
+  $('#acct-body').innerHTML = `${orders}
+    <nav class="acct-links">
+      <a href="/track.html"><span><b>Track an order</b><small>Order number and your mobile</small></span>›</a>
+      <a href="/track.html#exchange"><span><b>Size exchange</b><small>Within ${doc.settings.exchangeDays} days of delivery</small></span>›</a>
+      <a href="/#delivery"><span><b>Delivery and payment</b><small>Fees, cash on delivery, bank transfer</small></span>›</a>
+      <a href="https://wa.me/94700000000"><span><b>WhatsApp us</b><small>070 000 0000 · Mon-Sat, 9 am - 6 pm</small></span>›</a>
+    </nav>
+    <div class="acct-owner"><span><b>Shop owner?</b><small>Orders, stock and sales on your phone</small></span><a class="btn fill sm" href="/app/">Open the shop system</a></div>`;
+}
+function closeAccount() {
+  $('#acct').hidden = true;
+  document.body.style.overflow = '';
+}
+
 /* ------------------------------------------------------------ boot */
 
 export function boot(navKey?: string) {
   document.querySelector('[data-bag]')?.addEventListener('click', openBag);
   document.querySelector('#bag')?.addEventListener('click', onBagClick);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBag(); });
+  document.querySelectorAll('[data-account]').forEach(b => b.addEventListener('click', openAccount));
+  document.querySelector('#acct')?.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-close]')) closeAccount(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBag(); closeAccount(); } });
   document.querySelector('[data-menu]')?.addEventListener('click', () => $('#menu').classList.toggle('open'));
   if (navKey) document.querySelector(`[data-nav="${navKey}"]`)?.classList.add('on');
   // other tabs (a sale, a restock, an order) keep the bag honest
