@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Empty, Page, Shell, ToastProvider, useHashRoute, useToast, type NavItem } from '@demo/shell';
 import type { Order } from '@demo/engine-catalogue';
 import { store } from '../data/store.ts';
@@ -41,6 +41,15 @@ function chime() {
   } catch { /* no audio */ }
 }
 
+/** Phones get the bottom bar, so the nav uses one short word per item there. */
+const phoneQuery = typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)') : null;
+function useNarrow() {
+  return useSyncExternalStore(
+    fn => { phoneQuery?.addEventListener('change', fn); return () => phoneQuery?.removeEventListener('change', fn); },
+    () => !!phoneQuery?.matches,
+  );
+}
+
 function Staff() {
   const m = useModel();
   const toast = useToast();
@@ -70,16 +79,15 @@ function Staff() {
   const drawerId = route[1] && m.orderById.has(route[1]) ? route[1] : null;
   const k = m.kpis;
 
+  const narrow = useNarrow();
+  const L = (long: string, short: string) => (narrow ? short : long);
   const nav: NavItem[] = [
     { id: 'today', label: 'Today', icon: 'today' },
     { id: 'orders', label: 'Orders', icon: 'bag', badge: k.toConfirm + k.toPack },
-    { id: 'products', label: 'Products & stock', icon: 'tag', badge: m.low.filter(v => v.stock - v.reserved === 0).length },
-    ...(owner ? [
-      { id: 'customers', label: 'Customers', icon: 'students' as const },
-      { id: 'reports', label: 'Reports', icon: 'reports' as const },
-      { id: 'messages', label: 'Messages', icon: 'messages' as const },
-      { id: 'settings', label: 'Settings', icon: 'settings' as const },
-    ] : [{ id: 'messages', label: 'Messages', icon: 'messages' as const }]),
+    { id: 'products', label: L('Products & stock', 'Stock'), icon: 'tag', badge: m.low.filter(v => v.stock - v.reserved === 0).length },
+    ...(owner ? [{ id: 'customers', label: L('Customers', 'People'), icon: 'students' as const }, { id: 'reports', label: 'Reports', icon: 'reports' as const }] : []),
+    { id: 'messages', label: L('Messages', 'Inbox'), icon: 'messages' as const },
+    ...(owner ? [{ id: 'settings', label: 'Settings', icon: 'settings' as const }] : []),
   ];
 
   if (!session) return <Login onPick={s => { writeSession(s); setSession(s); if (!route[0]) go('/today'); }} />;
@@ -107,7 +115,7 @@ function Staff() {
         ? { name: session.name, role: 'Owner · demo', initials: 'DS', color: '#B5653F' }
         : { name: session.name, role: 'Packer · demo', initials: 'RU', color: '#2A8597' }}
       onLogout={() => { writeSession(null); setSession(null); go('/today'); }}
-      banner={<DemoBar />}
+      banner={<DemoBar onLogout={() => { writeSession(null); setSession(null); go('/today'); }} who={`${session.name} · ${owner ? 'Owner' : 'Packer'}`} />}
     >
       {body}
       {drawerId && (page === 'orders' || page === 'today') && <OrderDrawer orderId={drawerId} actor={actor} onClose={() => go(`/${page}`)} onShip={onShip} />}

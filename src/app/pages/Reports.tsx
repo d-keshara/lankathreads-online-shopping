@@ -52,7 +52,7 @@ export function Reports() {
       <div className="kpis5">
         <div className="kpi"><span>Sales</span><b>{lkr(sales)}</b><small className={change >= 0 ? 'up' : 'down'}>{change >= 0 ? '▲' : '▼'} {Math.abs(change)}% on the {n} days before</small></div>
         <div className="kpi"><span>Orders</span><b>{inRange.length}</b><small>{(inRange.length / n).toFixed(1)} a day</small></div>
-        <div className="kpi"><span>Average order</span><b>{lkr(Math.round(sales / Math.max(1, inRange.length)))}</b><small>{(inRange.reduce((t, o) => t + o.lines.reduce((s, l) => s + l.qty, 0), 0) / Math.max(1, inRange.length)).toFixed(1)} items per order</small></div>
+        <div className="kpi"><span>Average order</span><b>{lkr(Math.round(sales / Math.max(1, inRange.length) / 100) * 100)}</b><small>{(inRange.reduce((t, o) => t + o.lines.reduce((s, l) => s + l.qty, 0), 0) / Math.max(1, inRange.length)).toFixed(1)} items per order</small></div>
         <div className="kpi"><span>Free delivery</span><b>{Math.round((inRange.filter(o => !o.delivery).length / Math.max(1, inRange.length)) * 100)}%</b><small>of orders passed {lkr(m.doc.settings.freeOver)}</small></div>
         <div className="kpi"><span>Exchanges</span><b>{returnRate(m.doc.orders, m.doc.returns, from, m.today)}%</b><small>of delivered orders came back</small></div>
       </div>
