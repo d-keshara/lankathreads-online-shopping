@@ -50,8 +50,10 @@ with sync_playwright() as p:
     page.goto(BASE + '/')
     page.wait_for_selector('#new-in .pcard')
     page.evaluate('localStorage.clear()'); page.reload(); page.wait_for_selector('#new-in .pcard')
-    step('home: hero and New in', page.locator('h1').inner_text().startswith('Made for') and page.locator('#new-in .pcard').count() == 5)
-    step('home: sale row', page.locator('#on-sale .pcard').count() >= 3)
+    step('home: hero and new arrivals', page.locator('h1').inner_text().upper().startswith('MADE FOR') and page.locator('#new-in .pcard').count() == 4)
+    step('home: category tiles with sale note', page.locator('.tile').count() == 4 and 'OFF' in page.locator('#sale-note').inner_text().upper())
+    page.fill('#loop input', 'nethmi@example.com'); page.click('#loop button'); page.wait_for_timeout(100)
+    step('home: stay in the loop', 'on the list' in page.locator('.toast').inner_text())
     step('home: no sideways scroll', not overflow(page)); shot(page, '01-home')
 
     page.click('.menu a[data-nav=women]'); page.wait_for_selector('#grid .pcard')
@@ -68,9 +70,9 @@ with sync_playwright() as p:
 
     # product page: the everyday shirt
     page.goto(BASE + '/product.html?p=everyday-linen-shirt'); page.wait_for_selector('.info h1')
-    step('product: page', page.locator('.info h1').inner_text() == 'Everyday linen shirt' and page.locator('.swatches button').count() == 5)
+    step('product: page', page.locator('.info h1').inner_text().lower() == 'everyday linen shirt' and page.locator('.swatches button').count() == 5)
     add = page.locator('[data-add]')
-    step('product: needs a size first', 'Pick a size' in add.inner_text())
+    step('product: needs a size first', 'pick a size' in add.inner_text().lower())
     size = page.locator('.sizes button:not([disabled])').first
     size_label = size.inner_text(); size.click()
     page.click('[data-pick]'); page.click('[data-district="Kandy"]')
@@ -98,7 +100,7 @@ with sync_playwright() as p:
     page.click('[data-place]'); page.wait_for_selector('.done')
     done_text = page.locator('.done').inner_text()
     order_no = re.search(r'LT-\d+', done_text).group(0)
-    step('checkout: order placed (COD)', 'Thank you' in done_text and page.locator('.wa p').count() == 1, order_no)
+    step('checkout: order placed (COD)', 'thank you' in done_text.lower() and page.locator('.wa p').count() == 1, order_no)
     step('checkout: bag emptied', page.locator('#bag-count').is_hidden())
     shot(page, '06-done')
 
@@ -111,7 +113,7 @@ with sync_playwright() as p:
     step('gateway: opens', 'PayHere' in page.locator('.gw').inner_text())
     page.click('.gw [data-pay]'); page.wait_for_selector('.done')
     card_no = re.search(r'LT-\d+', page.locator('.done').inner_text()).group(0)
-    step('gateway: paid order', 'Thank you' in page.locator('.done h1').inner_text(), card_no)
+    step('gateway: paid order', 'thank you' in page.locator('.done h1').inner_text().lower(), card_no)
 
     # tracking
     page.goto(BASE + f'/track.html?o={card_no}&ph=0771234567'); page.wait_for_selector('.tcard')
@@ -121,7 +123,7 @@ with sync_playwright() as p:
     step('track: demo sample (shipped COD)', page.locator('.steps > div.done').count() == 4 and 'tracking number' in page.locator('.tcard').inner_text())
     shot(page, '07-track')
     page.fill('[name=o]', 'LT-9999'); page.fill('[name=ph]', '0770000000'); page.click('#find button'); page.wait_for_timeout(200)
-    step('track: wrong number', "couldn't find" in page.locator('#result').inner_text())
+    step('track: wrong number', "couldn't find" in page.locator('#result').inner_text().lower())
 
     # ---------------------------------------------------------------- shop system
     page.goto(BASE + '/app/'); page.evaluate("localStorage.removeItem('threads.staff')"); page.reload()
