@@ -223,7 +223,7 @@ function printSlip(o: Order, thumb: (id: string) => string) {
   <div class="to"><b>${o.customer.name}</b> · ${o.customer.phone}<br>${o.customer.address}, ${o.customer.city}<br>${o.customer.district}</div>
   ${o.method === 'cod' ? `<p class="cod">Cash on delivery: collect LKR ${(o.total / 100).toLocaleString()}</p>` : '<p><b>Paid online</b>, nothing to collect.</p>'}
   <table><tr><th></th><th>Item</th><th>Qty</th><th>Packed</th></tr>${rows}</table>
-  ${o.note ? `<p><b>Note:</b> ${o.note}</p>` : ''}<p><small>Thank you for shopping with us. Wrong size? Exchange within 7 days: threads.oreveon.com/track</small></p>
+  ${o.note ? `<p><b>Note:</b> ${o.note}</p>` : ''}<p><small>Thank you for shopping with us. Wrong size? Exchange within 7 days: threads.dkezara.com/track</small></p>
   <script>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();
 }

@@ -2,7 +2,7 @@
 
 A demo online shop for linen and cotton clothing and hand-dyed batik, with a full back office: orders, stock by
 size and colour, customers, reports and WhatsApp updates, run from a laptop or a phone.
-Built by D. Kezara (Oreveon Technologies). Lanka Threads is not a real business; names, numbers and address are samples.
+Built by D Kezara (https://dkezara.com). Lanka Threads is not a real business; names, numbers and address are samples.
 
 ## What's inside
 - **Shop website** — New in, Women, Men, Batik and Sale, filter pills for type, size, colour and price, product

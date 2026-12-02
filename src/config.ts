@@ -1,5 +1,5 @@
 // Lanka Threads: brand, shop rules and the catalogue. Contact details are demo
-// placeholders shared with the other Oreveon demos. Prices are in LKR.
+// placeholders shared with the other D Kezara demos. Prices are in LKR.
 
 import type { ShopConfig } from '@demo/data';
 import { rupees } from '@demo/engine-membership';
@@ -9,7 +9,7 @@ export const STORE_KEY = 'threads.demo';
 export const STORE_VERSION = 1;
 
 export const shop: ShopConfig = {
-  brand: { name: 'Lanka Threads', short: 'Lanka Threads', site: 'threads.oreveon.com', phone: '070 000 0000' },
+  brand: { name: 'Lanka Threads', short: 'Lanka Threads', site: 'threads.dkezara.com', phone: '070 000 0000' },
   address: 'No. 00 Demo Road, New Town, Anuradhapura',
   hours: 'Orders online any time; studio open Mon-Sat 9 am - 6 pm',
   delivery: [{ zone: 'colombo', districts: ['Colombo', 'Gampaha'], fee: rupees(350) }],
@@ -27,7 +27,7 @@ export const contact = {
   phone: '025 000 0000',
   whatsapp: '070 000 0000',
   whatsappIntl: '94700000000',
-  maker: { name: 'D. Kezara', site: 'https://www.oreveon.com' },
+  maker: { name: 'D Kezara', site: 'https://dkezara.com' },
 };
 
 /** All 25 districts, for the checkout picker and delivery fees. */
